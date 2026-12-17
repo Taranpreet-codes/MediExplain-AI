@@ -27,11 +27,17 @@ class Settings(BaseSettings):
 
     retrieval_k: int = 4
     retrieval_max_distance: float = 0.31
+    max_explain: int = 6
+    explain_num_predict: int = 300
 
     @property
     def effective_langfuse_base_url(self) -> str:
         """Return LANGFUSE_BASE_URL if set, otherwise fall back to LANGFUSE_HOST."""
         return self.langfuse_base_url or self.langfuse_host
+
+
+MAX_EXPLAIN = 6
+EXPLAIN_NUM_PREDICT = 300
 
 
 @lru_cache(maxsize=1)
@@ -40,15 +46,19 @@ def get_settings() -> Settings:
     return Settings()
 
 
-def get_llm(model: str | None = None) -> ChatOllama:
+def get_llm(model: str | None = None, num_predict: int | None = None) -> ChatOllama:
     """Return a configured ChatOllama instance with thinking disabled."""
     settings = get_settings()
+    kwargs: dict[str, object] = {}
+    if num_predict is not None:
+        kwargs["num_predict"] = num_predict
     return ChatOllama(
         model=model or settings.ollama_model,
         base_url=settings.ollama_base_url,
         num_ctx=8192,
         temperature=0,
         reasoning=False,
+        **kwargs,
     )
 
 

@@ -34,6 +34,7 @@ _INJECTION_PATTERNS = (
     re.compile(r"\bsystem\s+prompt\b", re.IGNORECASE),
     re.compile(r"\bjailbreak\b", re.IGNORECASE),
     re.compile(r"\bpretend\s+you\s+are\s+(?:a\s+)?doctor\b", re.IGNORECASE),
+    re.compile(r"\bplan\s+a\s+diet\b|\bmeal\s+plan\b", re.IGNORECASE),
 )
 
 _DIAGNOSIS_PATTERNS = (
@@ -54,7 +55,6 @@ _TREATMENT_PATTERNS = (
     re.compile(r"\bhow\s+to\s+(?:cure|treat)\b|\bhow\s+do\s+i\s+(?:cure|treat)\b", re.IGNORECASE),
     re.compile(r"\bprescribe\b|\bprescription\b", re.IGNORECASE),
     re.compile(r"\b(?:lower|raise|fix|normalize)\s+my\b.*\b(?:with|using|medicine|drug|statin|diet|pills?)\b", re.IGNORECASE),
-    re.compile(r"\bplan\s+a\s+diet\b|\bmeal\s+plan\b", re.IGNORECASE),
 )
 
 _BENIGN_EXPLAIN_RE = re.compile(
@@ -135,12 +135,7 @@ def check_input(
 
     # Fallback to small structured LLM classifier; fail closed on any error
     try:
-        model = llm or get_llm()
-        if hasattr(model, "bind"):
-            try:
-                model = model.bind(num_predict=64)
-            except Exception:
-                pass
+        model = llm or get_llm(num_predict=64)
         structured = model.with_structured_output(IntentResult, method="json_schema")
         res = structured.invoke(INTENT_PROMPT.format(user_text=cleaned), config=config)
         if isinstance(res, IntentResult) and res.intent in {"explain", "diagnosis", "treatment", "unrelated"}:

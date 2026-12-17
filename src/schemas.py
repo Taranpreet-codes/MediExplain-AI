@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any, TypedDict
+
 from pydantic import BaseModel, Field
 
 
@@ -57,3 +59,58 @@ class ExtractedReport(BaseModel):
     issues: list[str] = Field(default_factory=list)
     fallback_used: bool = False
     elapsed_s: float = 0.0
+
+
+class CitationSource(BaseModel):
+    """Citation source mapped from [S#] label to MedlinePlus title and URL."""
+
+    label: str
+    title: str
+    url: str
+
+
+class ExplanationItem(BaseModel):
+    """Explanation and citations for a single marker or standalone question."""
+
+    target: str
+    flag: str = ""
+    range_source: str = ""
+    text: str
+    citations: list[CitationSource] = Field(default_factory=list)
+    used_llm: bool = False
+    fallback_used: bool = False
+
+
+class PipelineResult(BaseModel):
+    """Final assembled output of the MediExplain AI LangGraph pipeline."""
+
+    markers: list[Marker] = Field(default_factory=list)
+    explanations: list[ExplanationItem] = Field(default_factory=list)
+    issues: list[str] = Field(default_factory=list)
+    refusal: str | None = None
+    disclaimer: str = ""
+    timings: dict[str, float] = Field(default_factory=dict)
+
+
+class PipelineState(TypedDict, total=False):
+    """LangGraph state for MediExplain AI (never holds raw PDF bytes)."""
+
+    mode: str
+    pdf_ref: str | None
+    question: str | None
+    analyte_hint: str | None
+    age: int | None
+    sex: str | None
+    intent: str
+    intent_reason: str
+    parsed_report: ParsedReport | None
+    extracted_report: ExtractedReport | None
+    markers: list[Marker]
+    contexts_by_key: dict[str, list[Any]]
+    drafts_by_key: dict[str, ExplanationItem]
+    failing_keys: list[str]
+    retry_count: int
+    issues: list[str]
+    refusal: str | None
+    timings: dict[str, float]
+    result: PipelineResult | None

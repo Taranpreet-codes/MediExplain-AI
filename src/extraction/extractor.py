@@ -77,12 +77,7 @@ def _invoke_structured_llm(
     prompt = EXTRACT_PROMPT.format(lines_block=lines_block)
     num_predict = max(256, min(1024, len(candidate_lines) * 96))
 
-    model = llm or get_llm()
-    if hasattr(model, "bind"):
-        try:
-            model = model.bind(num_predict=num_predict)
-        except Exception:
-            pass
+    model = llm or get_llm(num_predict=num_predict)
     structured = model.with_structured_output(RawExtractionResult, method="json_schema", include_raw=True)
 
     for _attempt in range(2):
