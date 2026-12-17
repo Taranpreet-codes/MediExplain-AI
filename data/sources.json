@@ -1,0 +1,98 @@
+[
+  {
+    "doc_id": "cbc_overview",
+    "title": "Complete Blood Count (CBC)",
+    "url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["general"]
+  },
+  {
+    "doc_id": "blood_testing",
+    "title": "What You Need to Know About Blood Testing",
+    "url": "https://medlineplus.gov/lab-tests/what-you-need-to-know-about-blood-testing/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["general"]
+  },
+  {
+    "doc_id": "hemoglobin",
+    "title": "Hemoglobin Test",
+    "url": "https://medlineplus.gov/lab-tests/hemoglobin-test/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["hemoglobin"]
+  },
+  {
+    "doc_id": "hematocrit",
+    "title": "Hematocrit Test",
+    "url": "https://medlineplus.gov/lab-tests/hematocrit-test/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["hematocrit"]
+  },
+  {
+    "doc_id": "rbc",
+    "title": "Red Blood Cell (RBC) Count",
+    "url": "https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["rbc"]
+  },
+  {
+    "doc_id": "rbc_indices",
+    "title": "Red Blood Cell (RBC) Indices",
+    "url": "https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["mcv", "mch", "mchc", "rdw"]
+  },
+  {
+    "doc_id": "mcv",
+    "title": "MCV (Mean Corpuscular Volume)",
+    "url": "https://medlineplus.gov/lab-tests/mcv-mean-corpuscular-volume/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["mcv"]
+  },
+  {
+    "doc_id": "rdw",
+    "title": "RDW (Red Cell Distribution Width)",
+    "url": "https://medlineplus.gov/lab-tests/rdw-red-cell-distribution-width/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["rdw"]
+  },
+  {
+    "doc_id": "wbc",
+    "title": "White Blood Count (WBC)",
+    "url": "https://medlineplus.gov/lab-tests/white-blood-count-wbc/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["wbc"]
+  },
+  {
+    "doc_id": "platelets",
+    "title": "Platelet Tests",
+    "url": "https://medlineplus.gov/lab-tests/platelet-tests/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["platelets"]
+  },
+  {
+    "doc_id": "cholesterol_levels",
+    "title": "Cholesterol Levels",
+    "url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["total_cholesterol", "ldl", "hdl", "non_hdl"]
+  },
+  {
+    "doc_id": "triglycerides",
+    "title": "Triglycerides Test",
+    "url": "https://medlineplus.gov/lab-tests/triglycerides-test/",
+    "license": "Public Domain (U.S. Government / NLM MedlinePlus)",
+    "retrieved_on": "2026-12-18",
+    "covers": ["triglycerides"]
+  }
+]

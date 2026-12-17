@@ -1,0 +1,145 @@
+[
+  {
+    "marker": "total_cholesterol",
+    "sex": "any",
+    "age_min": 0,
+    "age_max": 19,
+    "unit": "mg/dL",
+    "rule": "< 170",
+    "wording": "Less than 170 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| Total Cholesterol | Less than 170 mg/dL |"
+  },
+  {
+    "marker": "non_hdl",
+    "sex": "any",
+    "age_min": 0,
+    "age_max": 19,
+    "unit": "mg/dL",
+    "rule": "< 120",
+    "wording": "Less than 120 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| Non-HDL | Less than 120 mg/dL |"
+  },
+  {
+    "marker": "ldl",
+    "sex": "any",
+    "age_min": 0,
+    "age_max": 19,
+    "unit": "mg/dL",
+    "rule": "< 110",
+    "wording": "Less than 110 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| LDL | Less than 110 mg/dL |"
+  },
+  {
+    "marker": "hdl",
+    "sex": "any",
+    "age_min": 0,
+    "age_max": 19,
+    "unit": "mg/dL",
+    "rule": "> 45",
+    "wording": "More than 45mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| HDL | More than 45mg/dL |"
+  },
+  {
+    "marker": "total_cholesterol",
+    "sex": "male",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": "< 200",
+    "wording": "Less than 200 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| Total Cholesterol | Less than 200 mg/dL |"
+  },
+  {
+    "marker": "non_hdl",
+    "sex": "male",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": "< 130",
+    "wording": "Less than 130 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| Non-HDL | Less than 130 mg/dL |"
+  },
+  {
+    "marker": "ldl",
+    "sex": "male",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": "< 100",
+    "wording": "Less than 100 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| LDL | Less than 100 mg/dL |"
+  },
+  {
+    "marker": "hdl",
+    "sex": "male",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": ">= 40 (optimal >= 60)",
+    "wording": "Greater than or equal to 60 mg/dL is best. Levels less than 40 mg/dL are considered low.",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| HDL | Greater than or equal to 60 mg/dL is best. Levels less than 40 mg/dL are considered low. |"
+  },
+  {
+    "marker": "total_cholesterol",
+    "sex": "female",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": "< 200",
+    "wording": "Less than 200 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| Total Cholesterol | Less than 200 mg/dL |"
+  },
+  {
+    "marker": "non_hdl",
+    "sex": "female",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": "< 130",
+    "wording": "Less than 130 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| Non-HDL | Less than 130 mg/dL |"
+  },
+  {
+    "marker": "ldl",
+    "sex": "female",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": "< 100",
+    "wording": "Less than 100 mg/dL",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| LDL | Less than 100 mg/dL |"
+  },
+  {
+    "marker": "hdl",
+    "sex": "female",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": ">= 50 (optimal >= 60)",
+    "wording": "Greater than or equal to 60 mg/dL is best. Levels less than 50 mg/dL are considered low.",
+    "source_url": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+    "source_excerpt": "| HDL | Greater than or equal to 60 mg/dL is best. Levels less than 50 mg/dL are considered low. |"
+  },
+  {
+    "marker": "triglycerides",
+    "sex": "any",
+    "age_min": 20,
+    "age_max": null,
+    "unit": "mg/dL",
+    "rule": "< 150 (borderline 150-199, high 200-499, very high >= 500)",
+    "wording": "Healthy: less than 150mg/dL; Borderline high: 150 to 199 mg/dL; High: 200 to 499 mg/dL; Very high: 500 mg/dL and higher",
+    "source_url": "https://medlineplus.gov/lab-tests/triglycerides-test/",
+    "source_excerpt": "| Healthy | less than 150mg/dL |\n| Borderline high | 150 to 199 mg/dL |\n| High | 200 to 499 mg/dL |\n| Very high | 500 mg/dL and higher |"
+  }
+]

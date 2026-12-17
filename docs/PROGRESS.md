@@ -3,7 +3,7 @@
 | Phase | Title | Status | Evidence file |
 | --- | --- | --- | --- |
 | 0 | Environment and smoke test | DONE 2026-12-17 | smoke test output, 5/5 valid JSON, 768-dim embedding |
-| 1 | Data, samples, ingestion | TODO | docs/phase_reports/PHASE_1.md |
+| 1 | Data, samples, ingestion | DONE 2026-12-18 | docs/phase_reports/PHASE_1.md |
 | 2 | Retriever | TODO | docs/phase_reports/PHASE_2.md |
 | 3 | PDF parsing and Step 1 extraction | TODO | docs/phase_reports/PHASE_3.md |
 | 4 | Classification and guardrails | TODO | docs/phase_reports/PHASE_4.md |
