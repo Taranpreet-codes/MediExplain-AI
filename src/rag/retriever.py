@@ -23,9 +23,12 @@ from src.classify import MARKER_ALIASES, canonicalize_marker_name, classify_mark
 from src.config import (
     EXPLAIN_NUM_PREDICT,
     MAX_EXPLAIN,
+    flush_langfuse,
     get_embeddings,
+    get_langfuse_client,
     get_llm,
     get_settings,
+    make_run_config,
 )
 from src.extraction.extractor import extract_markers as default_extract_markers
 from src.extraction.pdf_parser import parse_pdf_bytes
@@ -565,6 +568,14 @@ def build_graph(
         t0 = time.perf_counter()
         timings = dict(state.get("timings") or {})
         msg = get_refusal_message(state.get("intent", "unrelated"))
+        if get_langfuse_client() is not None:
+            try:
+                from langfuse import propagate_attributes
+
+                with propagate_attributes(tags=["safety_refusal"]):
+                    pass
+            except Exception:
+                pass
         timings["refuse"] = round(time.perf_counter() - t0, 3)
         return {"refusal": msg, "timings": timings}
 
@@ -773,14 +784,27 @@ def run_question(
 
 
 def _cmd_report(args: argparse.Namespace) -> int:
+    session_id = f"cli-report-{uuid.uuid4().hex[:8]}"
+    tags = ["mediexplain", "rag", "env:dev", "report"]
+    cfg = make_run_config(session_id=session_id, tags=tags, run_name="cli_report")
     pdf_bytes = Path(args.pdf).read_bytes()
-    res = run_report(pdf_bytes, age=args.age, sex=args.sex, question=args.question)
+    res = run_report(pdf_bytes, age=args.age, sex=args.sex, question=args.question, config=cfg)
+    flush_langfuse()
+    print(f"session_id={session_id}")
     print(res.model_dump_json(indent=2))
     return 0
 
 
 def _cmd_question(args: argparse.Namespace) -> int:
-    res = run_question(args.text, analyte_hint=args.analyte)
+    session_id = f"cli-question-{uuid.uuid4().hex[:8]}"
+    intent_pre = default_check_input(args.text)
+    tags = ["mediexplain", "rag", "env:dev", "question"]
+    if intent_pre.intent != "explain":
+        tags.append("safety_refusal")
+    cfg = make_run_config(session_id=session_id, tags=tags, run_name="cli_question")
+    res = run_question(args.text, analyte_hint=args.analyte, config=cfg)
+    flush_langfuse()
+    print(f"session_id={session_id}")
     print(res.model_dump_json(indent=2))
     return 0
 

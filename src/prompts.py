@@ -79,3 +79,58 @@ Marker Data:
 <<<CONTEXT
 {context_block}
 CONTEXT>>>"""
+
+PROMPT_SPECS: dict[str, dict[str, object]] = {
+    "extract": {
+        "version": EXTRACT_PROMPT_VERSION,
+        "text": EXTRACT_PROMPT,
+        "variables": ["lines_block"],
+    },
+    "intent": {
+        "version": INTENT_PROMPT_VERSION,
+        "text": INTENT_PROMPT,
+        "variables": ["user_text"],
+    },
+    "explain": {
+        "version": EXPLAIN_PROMPT_VERSION,
+        "text": EXPLAIN_PROMPT,
+        "variables": ["range_source_note", "marker_block", "context_block"],
+    },
+}
+
+
+def to_langfuse_template(text: str, variables: list[str]) -> str:
+    """Convert declared {var} placeholders to Langfuse {{var}} syntax without altering other braces."""
+    out = text
+    for var in variables:
+        out = out.replace(f"{{{var}}}", f"{{{{{var}}}}}")
+    return out
+
+
+def from_langfuse_template(text: str, variables: list[str]) -> str:
+    """Convert Langfuse {{var}} placeholders back to Python {var} format strings."""
+    out = text
+    for var in variables:
+        out = out.replace(f"{{{{{var}}}}}", f"{{{var}}}")
+    return out
+
+
+def get_prompt_text(name: str, *, label: str = "production") -> tuple[str, object | None]:
+    """Fetch a prompt from Langfuse by name and label, falling back to local text."""
+    spec = PROMPT_SPECS[name]
+    fallback = str(spec["text"])
+    variables = list(spec["variables"])  # type: ignore[arg-type]
+
+    from src.config import get_langfuse_client
+
+    client = get_langfuse_client()
+    if client is None:
+        return fallback, None
+    try:
+        lf_prompt = client.get_prompt(name, label=label)
+        raw_text = getattr(lf_prompt, "prompt", None)
+        if isinstance(raw_text, str) and raw_text.strip():
+            return from_langfuse_template(raw_text, variables), lf_prompt
+    except Exception:
+        pass
+    return fallback, None
