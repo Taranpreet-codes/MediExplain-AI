@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     langfuse_host: str = "https://cloud.langfuse.com"
     langfuse_base_url: str | None = None
 
+    retrieval_k: int = 4
+    retrieval_max_distance: float = 0.31
+
     @property
     def effective_langfuse_base_url(self) -> str:
         """Return LANGFUSE_BASE_URL if set, otherwise fall back to LANGFUSE_HOST."""
