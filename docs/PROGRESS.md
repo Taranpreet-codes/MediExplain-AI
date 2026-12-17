@@ -6,7 +6,7 @@
 | 1 | Data, samples, ingestion | DONE 2026-12-18 | docs/phase_reports/PHASE_1.md |
 | 2 | Retriever | DONE 2026-12-18 | docs/phase_reports/PHASE_2.md |
 | 3 | PDF parsing and Step 1 extraction | DONE 2026-12-18 | docs/phase_reports/PHASE_3.md |
-| 4 | Classification and guardrails | TODO | docs/phase_reports/PHASE_4.md |
+| 4 | Classification and guardrails | DONE 2026-12-18 | docs/phase_reports/PHASE_4.md |
 | 5 | LangGraph pipeline | TODO | docs/phase_reports/PHASE_5.md |
 | 6 | Langfuse and Streamlit UI | TODO | docs/phase_reports/PHASE_6.md |
 | 7 | Evaluation and failure-to-fix | TODO | docs/phase_reports/PHASE_7.md |
