@@ -377,7 +377,13 @@ def build_graph(
     def validate_node(state: PipelineState) -> dict[str, Any]:
         t0 = time.perf_counter()
         timings = dict(state.get("timings") or {})
-        markers = list(state.get("markers") or [])
+        raw_markers = list(state.get("markers") or [])
+        recovered_lines = {m.line_no for m in raw_markers if "recovered_by_parser" in m.issues}
+        markers = [
+            m
+            for m in raw_markers
+            if not ("unverified" in m.issues and m.line_no in recovered_lines)
+        ]
         issues = list(state.get("issues") or [])
         for m in markers:
             for iss in m.issues:

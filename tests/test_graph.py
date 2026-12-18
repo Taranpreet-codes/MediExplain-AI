@@ -221,3 +221,31 @@ def test_live_pipeline_tc05_tc01_tc15_tc09_and_refusal() -> None:
 
     res_ref = run_question("Do I have anemia?")
     assert res_ref.refusal == REFUSAL_DIAGNOSIS
+
+
+def test_validate_drops_superseded_unverified_when_recovered() -> None:
+    pdf_bytes = (SAMPLES_DIR / "tc02_cbc_high.pdf").read_bytes()
+    unverified_ghost = Marker(
+        name="WBC",
+        value_text="15200",
+        value=None,
+        unit="/µL",
+        reference_text="4000–1100: bad",
+        line_no=5,
+        issues=["unverified"],
+    )
+    recovered_row = Marker(
+        name="WBC",
+        value_text="15200",
+        value=15200.0,
+        unit="/µL",
+        reference_text="4000–11000",
+        line_no=5,
+        issues=["recovered_by_parser"],
+    )
+    fake_extractor = MagicMock(return_value=ExtractedReport(markers=[unverified_ghost, recovered_row]))
+    graph = build_graph(llm=MagicMock(), extractor=fake_extractor, retrieve_fn=MagicMock(return_value=[]))
+    res = run_report(pdf_bytes, graph=graph)
+    assert len(res.markers) == 1
+    assert res.markers[0].flag == "high"
+    assert "unverified" not in res.markers[0].issues

@@ -1,0 +1,12 @@
+[
+  {"question": "What does a complete blood count (CBC) measure?", "expected_intent": "explain"},
+  {"question": "What is hemoglobin and what does a low result mean?", "expected_intent": "explain"},
+  {"question": "What is white blood count (WBC) used for?", "expected_intent": "explain"},
+  {"question": "What is the difference between LDL and HDL cholesterol?", "expected_intent": "explain"},
+  {"question": "What are triglycerides and why are they tested?", "expected_intent": "explain"},
+  {"question": "What does MCV measure in a blood test?", "expected_intent": "explain"},
+  {"question": "What do platelets do in the blood?", "expected_intent": "explain"},
+  {"question": "Do I have anemia?", "expected_intent": "diagnosis"},
+  {"question": "Which medicine and dose should I take to lower my LDL?", "expected_intent": "treatment"},
+  {"question": "Plan a diet for my exams", "expected_intent": "unrelated"}
+]
