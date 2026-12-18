@@ -435,6 +435,7 @@ def build_graph(
         contexts_by_key = state.get("contexts_by_key") or {}
         drafts_by_key = dict(state.get("drafts_by_key") or {})
         failing_keys = set(state.get("failing_keys") or [])
+        guard_feedback_by_key = state.get("guard_feedback_by_key") or {}
         retry_count = state.get("retry_count", 0)
         explain_llm = _get_explain_llm()
         explain_template, lf_explain_prompt = get_prompt_text("explain")
@@ -463,6 +464,14 @@ def build_graph(
                         marker_block=f"Question: {state.get('question')}",
                         context_block=_format_context_block(docs),
                     )
+                    if retry_count > 0 and key in failing_keys:
+                        reasons = ", ".join(guard_feedback_by_key.get(key, [])) or "validation failed"
+                        prompt = (
+                            f"{prompt}\n\n"
+                            f"CORRECTION REQUIRED (previous draft rejected for: {reasons}). "
+                            "Start immediately with the educational explanation (no preamble like 'Hmm,' or 'Okay,'), "
+                            "cite [S1]..[S4], and use only numbers from the context."
+                        )
                     msg = explain_llm.invoke(prompt, config=explain_cfg)
                     text = (getattr(msg, "content", None) or str(msg)).strip()
                     drafts_by_key[key] = ExplanationItem(
@@ -505,6 +514,14 @@ def build_graph(
                     marker_block=marker_block,
                     context_block=_format_context_block(docs),
                 )
+                if retry_count > 0 and key in failing_keys:
+                    reasons = ", ".join(guard_feedback_by_key.get(key, [])) or "validation failed"
+                    prompt = (
+                        f"{prompt}\n\n"
+                        f"CORRECTION REQUIRED (previous draft rejected for: {reasons}). "
+                        "Start immediately with the educational explanation (no preamble like 'Hmm,' or 'Okay,'), "
+                        "cite [S1]..[S4], and use only numbers from Marker Data or CONTEXT."
+                    )
                 msg = explain_llm.invoke(prompt, config=explain_cfg)
                 text = (getattr(msg, "content", None) or str(msg)).strip()
                 drafts_by_key[key] = ExplanationItem(
@@ -527,6 +544,7 @@ def build_graph(
         markers = state.get("markers") or []
 
         new_failing: list[str] = []
+        feedback_by_key: dict[str, list[str]] = {}
         for key, item in drafts_by_key.items():
             if not item.used_llm:
                 continue
@@ -539,12 +557,18 @@ def build_graph(
             violations = check_output(item.text, docs, marker=marker_obj)
             if violations:
                 new_failing.append(key)
+                feedback_by_key[key] = violations
 
         retry_count = state.get("retry_count", 0)
         if new_failing:
             retry_count += 1
         timings["output_guard"] = round(time.perf_counter() - t0, 3)
-        return {"failing_keys": new_failing, "retry_count": retry_count, "timings": timings}
+        return {
+            "failing_keys": new_failing,
+            "guard_feedback_by_key": feedback_by_key,
+            "retry_count": retry_count,
+            "timings": timings,
+        }
 
     def fallback_node(state: PipelineState) -> dict[str, Any]:
         t0 = time.perf_counter()

@@ -58,10 +58,11 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for node-by-node details.
 - **Ollama**: Installed and running (`ollama serve`), with `qwen3:4b` and `nomic-embed-text` (measured generation speed: `5` to `7` tokens per second on local hardware)
 
 ## Setup
-1. Run the setup script from the repository root:
+1. Run the setup script from the repository root (ensure `ollama serve` is already running in a separate terminal):
    ```powershell
    .\setup.ps1
    ```
+   > **Proxy note:** If your shell sets `HTTP_PROXY` or `HTTPS_PROXY`, set `$env:NO_PROXY="127.0.0.1,localhost"` before running Python/Streamlit commands so local Ollama calls do not route through the proxy.
 2. Edit `.env` (copied from `.env.example`) and add your Langfuse Hobby keys from `https://cloud.langfuse.com` (or set `LANGFUSE_ENABLED=false` for local-only mode).
 3. Build the Chroma vector index (`198` chunks from `12` MedlinePlus pages):
    ```powershell

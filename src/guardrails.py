@@ -92,6 +92,10 @@ _DRUG_AND_DOSING_WORDS = (
 
 _CITATION_TAG_RE = re.compile(r"\[S(\d+)\]")
 _NUMBER_TOKEN_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
+_PREAMBLE_RE = re.compile(
+    r"^(?:<think>|hmm\b|okay\s*,|okay\s+the\s+user\b|the\s+user\s+(?:wants|is\s+asking)\b|let\s+me\b)",
+    re.IGNORECASE,
+)
 
 
 def get_refusal_message(intent: str) -> str:
@@ -153,7 +157,11 @@ def check_output(
 ) -> list[str]:
     """Validate draft explanation against safety, citation, and number-grounding rules."""
     violations: list[str] = []
+    stripped = draft.lstrip()
     lower = draft.lower()
+
+    if _PREAMBLE_RE.match(stripped):
+        violations.append("thinking_preamble")
 
     for phrase in _BANNED_PHRASES:
         if phrase in lower:

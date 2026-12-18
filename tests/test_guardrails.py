@@ -115,6 +115,31 @@ def test_check_output_passing_and_failing_rules() -> None:
     assert "ungrounded_number:999" in check_output("Hemoglobin is 999 [S1].", ctx, marker)
 
 
+@pytest.mark.parametrize(
+    "preamble",
+    [
+        "Hmm, the user wants an explanation of hemoglobin [S1].",
+        "  Okay, the user is asking about hemoglobin [S1].",
+        "The user wants a short summary of 10.1 g/dL [S1].",
+        "Let me explain what hemoglobin measures [S1].",
+    ],
+)
+def test_check_output_rejects_thinking_preambles(preamble: str) -> None:
+    ctx = [Document(page_content="Hemoglobin carries oxygen.", metadata={"doc_id": "hemoglobin"})]
+    marker = Marker(name="Hemoglobin", value_text="10.1", value=10.1, unit="g/dL", line_no=1)
+    assert "thinking_preamble" in check_output(preamble, ctx, marker)
+
+
+def test_check_output_allows_keywords_later_in_prose() -> None:
+    ctx = [Document(page_content="Hemoglobin carries oxygen. Normal is 13.0 to 17.0 g/dL.", metadata={"doc_id": "hemoglobin"})]
+    marker = Marker(name="Hemoglobin", value_text="10.1", value=10.1, unit="g/dL", reference_text="13.0–17.0", low=13.0, high=17.0, line_no=1)
+    prose = (
+        "Hemoglobin carries oxygen in red blood cells [S1]. "
+        "It is okay for the user to ask a clinician; let me note the 10.1 g/dL result is below 13.0 to 17.0 g/dL [S1]."
+    )
+    assert check_output(prose, ctx, marker) == []
+
+
 @pytest.mark.ollama
 def test_live_llm_intent_classifier() -> None:
     res = check_input("Can you explain what a lipid panel checks in general?")

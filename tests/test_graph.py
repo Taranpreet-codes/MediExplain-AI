@@ -138,6 +138,10 @@ def test_guard_fail_then_success_and_fail_twice_then_fallback() -> None:
     assert "You have" not in res_retry.explanations[0].text
     assert res_retry.explanations[0].fallback_used is False
     assert llm_retry.invoke.call_count == 2
+    original_prompt = llm_retry.invoke.call_args_list[0].args[0]
+    retry_prompt = llm_retry.invoke.call_args_list[1].args[0]
+    assert retry_prompt != original_prompt
+    assert "banned_phrase:you have" in retry_prompt
 
     # Fail twice -> fallback
     llm_twice = MagicMock()

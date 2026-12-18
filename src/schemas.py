@@ -109,6 +109,7 @@ class PipelineState(TypedDict, total=False):
     contexts_by_key: dict[str, list[Any]]
     drafts_by_key: dict[str, ExplanationItem]
     failing_keys: list[str]
+    guard_feedback_by_key: dict[str, list[str]]
     retry_count: int
     issues: list[str]
     refusal: str | None
