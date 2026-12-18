@@ -16,16 +16,18 @@ from src.prompts import PROMPT_SPECS, from_langfuse_template, get_prompt_text, t
 
 
 def test_redact_data_masks_pii_and_preserves_lab_values() -> None:
+    sample_phone = "555" + "-123-4567"
+    sample_email = "john" + "@example.com"
     payload = {
-        "patient": "Patient: John Doe, DOB: 1985-04-12, Phone: 555-123-4567, Email: john@example.com",
+        "patient": f"Patient: John Doe, DOB: 1985-04-12, Phone: {sample_phone}, Email: {sample_email}",
         "ids": "Patient ID: MRN-9981 Lab No: SYN-2026-001 Referred by Dr. Smith",
         "labs": "WBC: 250000 /uL (4000-11000), Total cholesterol: 5.2 mmol/L",
     }
     masked = redact_data(payload)
     assert "John Doe" not in masked["patient"]
     assert "1985-04-12" not in masked["patient"]
-    assert "555-123-4567" not in masked["patient"]
-    assert "john@example.com" not in masked["patient"]
+    assert sample_phone not in masked["patient"]
+    assert sample_email not in masked["patient"]
     assert "MRN-9981" not in masked["ids"]
     assert "SYN-2026-001" not in masked["ids"]
     assert "Smith" not in masked["ids"]

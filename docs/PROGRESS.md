@@ -10,5 +10,5 @@
 | 5 | LangGraph pipeline | DONE 2026-12-18 | docs/phase_reports/PHASE_5.md |
 | 6 | Langfuse and Streamlit UI | DONE 2026-12-18 | docs/phase_reports/PHASE_6.md |
 | 7 | Evaluation and failure-to-fix | DONE 2026-12-18 | docs/phase_reports/PHASE_7.md |
-| 8 | README, trace evidence, video package | TODO | docs/phase_reports/PHASE_8.md |
+| 8 | README, trace evidence, video package | DONE 2026-12-18 | docs/phase_reports/PHASE_8.md |
 | 9 | Final verification audit | TODO | docs/phase_reports/PHASE_9.md |

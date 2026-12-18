@@ -1,0 +1,1 @@
+"""MediExplain AI application package."""
