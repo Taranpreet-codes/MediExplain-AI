@@ -118,14 +118,21 @@ def redact_data(data: Any = None, **kwargs: Any) -> Any:
     return target
 
 
-def mask_otel_spans(spans: list[Any]) -> list[Any]:
+def mask_otel_spans(*, params: Any) -> Any:
     """OpenTelemetry export-stage hook that redacts span attributes before export."""
-    for span in spans:
-        attrs = getattr(span, "_attributes", None)
-        if isinstance(attrs, dict):
-            for k, v in list(attrs.items()):
-                attrs[k] = redact_data(v)
-    return spans
+    from langfuse.types import MaskOtelSpansResult, OtelSpanPatch
+
+    patches: dict[Any, Any] = {}
+    for identifier, span in params.spans.items():
+        updates: dict[str, Any] = {}
+        for key, value in span.attributes.items():
+            if isinstance(value, str):
+                masked = redact_text(value)
+                if masked != value:
+                    updates[key] = masked
+        if updates:
+            patches[identifier] = OtelSpanPatch(set_attributes=updates)
+    return MaskOtelSpansResult(span_patches=patches) if patches else None
 
 
 _LANGFUSE_CLIENT: Any = None

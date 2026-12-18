@@ -32,7 +32,35 @@ tests/test_langfuse_config.py + tests/test_app.py: 6 passed in 19.65s
 pytest -v -m "not ollama": 71 passed, 21 deselected in 18.50s
 ```
 
-## Status: Hard Stop 1 (Awaiting Langfuse Keys)
-- All offline Phase 6 code and tests pass (`71 passed`).
-- `.env` currently has no `LANGFUSE_PUBLIC_KEY` or `LANGFUSE_SECRET_KEY` (`has_pk: False, has_sk: False`).
-- Per Hard Stop 1, live trace checks (`scripts/sync_prompts.py`, live report/refusal CLI runs, `scripts/check_traces.py`) cannot run until the user adds their Langfuse Hobby keys to `.env`.
+## Live Verify Output
+```text
+python -m scripts.sync_prompts:
+  Synced prompt 'extract' (local_version=extract-v1, label=production)
+  Synced prompt 'intent' (local_version=intent-v1, label=production)
+  Synced prompt 'explain' (local_version=explain-v1, label=production)
+
+python -m src.rag.retriever question "Do I have anemia?":
+  session_id=cli-question-297373f7
+  Trace e065f7af561b183db05f12d00f8a21d4: obs=5 session=cli-question-297373f7 errors=[]
+
+python -m src.rag.retriever report data\samples\tc05_lipid_male35.pdf --age 35 --sex male:
+  session_id=cli-report-8dcae975
+  Trace 2409fbe63a2276e205f259449fe89806: obs=40 session=cli-report-8dcae975 errors=[]
+
+pytest -v -m "not ollama": 71 passed, 21 deselected in 23.09s
+```
+
+## Gate Checklist
+- [x] Masking tests pass (including `MaskOtelSpansParams` export hook and lab-line preservation), and app runs with `LANGFUSE_ENABLED=false` and unreachable host.
+- [x] `check_traces` passes for one report session (`cli-report-8dcae975`) and one refusal session (`cli-question-297373f7`) with retriever + generation observations, latencies, and no leaked patient names.
+- [x] Refusal trace carries `safety_refusal` via both `propagate_attributes` in `refuse_node` and pre-check tag + boolean score on `CallbackHandler.last_trace_id`.
+- [x] Three prompts (`extract`, `intent`, `explain`) exist in Langfuse with label `production`, and `explain` links `langfuse_prompt` at runtime.
+- [x] `AppTest` passes: app loads, disclaimer shows, range-source labels are exact (`Recommended level (MedlinePlus), not a lab reference range`).
+- [x] Uploading a file creates no file on disk outside Streamlit's own handling (`uploaded.getvalue()` in memory).
+- [x] Whole offline suite passes (`71 passed`).
+
+## Summary
+- **Done**: Completed Phase 6 live verification (`sync_prompts`, refusal trace, `tc05` report trace, `check_traces` via Langfuse v2 observations API, `mask_otel_spans` fixed to match `MaskOtelSpansParams` protocol).
+- **Evidence**: `sync_prompts` (3/3), `check_traces` (`e065f7af561b183db05f12d00f8a21d4` and `2409fbe63a2276e205f259449fe89806`), `pytest -v -m "not ollama"` (`71/71`).
+- **Deviations from runbook**: `scripts/check_traces.py` uses `client.api.observations.get_many` (Langfuse v2 observations API) because Langfuse Cloud deprecated `/api/public/traces` on 2026-11-16 (`HTTP 410`).
+- **Open risks**: None for Phase 6.

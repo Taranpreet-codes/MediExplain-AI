@@ -34,7 +34,15 @@ from src.extraction.extractor import extract_markers as default_extract_markers
 from src.extraction.pdf_parser import parse_pdf_bytes
 from src.guardrails import check_input as default_check_input
 from src.guardrails import check_output, get_refusal_message
-from src.prompts import DISCLAIMER_TEXT, EXPLAIN_PROMPT, NO_SOURCE_MESSAGE
+from src.prompts import (
+    DISCLAIMER_TEXT,
+    EXPLAIN_PROMPT,
+    EXPLAIN_PROMPT_VERSION,
+    EXTRACT_PROMPT_VERSION,
+    INTENT_PROMPT_VERSION,
+    NO_SOURCE_MESSAGE,
+    get_prompt_text,
+)
 from src.rag.embeddings import PrefixedEmbeddings
 from src.rag.ingest import COLLECTION_NAME, DEFAULT_CHROMA_DIR
 from src.schemas import (
@@ -423,6 +431,14 @@ def build_graph(
         failing_keys = set(state.get("failing_keys") or [])
         retry_count = state.get("retry_count", 0)
         explain_llm = _get_explain_llm()
+        explain_template, lf_explain_prompt = get_prompt_text("explain")
+        explain_cfg = config
+        if lf_explain_prompt is not None:
+            base_cfg = dict(config or {})
+            meta = dict(base_cfg.get("metadata") or {})
+            meta["langfuse_prompt"] = lf_explain_prompt
+            base_cfg["metadata"] = meta
+            explain_cfg = base_cfg
 
         if mode == "question":
             key = "question"
@@ -436,12 +452,12 @@ def build_graph(
                         used_llm=False,
                     )
                 else:
-                    prompt = EXPLAIN_PROMPT.format(
+                    prompt = explain_template.format(
                         range_source_note="general educational question",
                         marker_block=f"Question: {state.get('question')}",
                         context_block=_format_context_block(docs),
                     )
-                    msg = explain_llm.invoke(prompt, config=config)
+                    msg = explain_llm.invoke(prompt, config=explain_cfg)
                     text = (getattr(msg, "content", None) or str(msg)).strip()
                     drafts_by_key[key] = ExplanationItem(
                         target=state.get("question") or "Question",
@@ -478,12 +494,12 @@ def build_graph(
                     f"Reference range: {m.reference_text or 'N/A'}\n"
                     f"Range source: {_range_source_note(m)}"
                 )
-                prompt = EXPLAIN_PROMPT.format(
+                prompt = explain_template.format(
                     range_source_note=_range_source_note(m),
                     marker_block=marker_block,
                     context_block=_format_context_block(docs),
                 )
-                msg = explain_llm.invoke(prompt, config=config)
+                msg = explain_llm.invoke(prompt, config=explain_cfg)
                 text = (getattr(msg, "content", None) or str(msg)).strip()
                 drafts_by_key[key] = ExplanationItem(
                     target=m.name,
@@ -783,12 +799,62 @@ def run_question(
     return final_result
 
 
+def _infer_panel(markers: list[Marker]) -> str:
+    cbc_set = {"hemoglobin", "hematocrit", "rbc", "wbc", "platelets", "mcv", "mch", "mchc", "rdw"}
+    lipid_set = {"total_cholesterol", "ldl", "hdl", "triglycerides", "non_hdl"}
+    found_cbc = any((m.canonical_name or "") in cbc_set for m in markers)
+    found_lipid = any((m.canonical_name or "") in lipid_set for m in markers)
+    if found_cbc and found_lipid:
+        return "mixed"
+    if found_lipid:
+        return "lipid"
+    if found_cbc:
+        return "cbc"
+    return "other"
+
+
+def _record_run_scores(config: dict[str, Any] | None, result: PipelineResult) -> None:
+    client = get_langfuse_client()
+    if client is None or not config:
+        return
+    trace_id = None
+    for cb in config.get("callbacks") or []:
+        tid = getattr(cb, "last_trace_id", None)
+        if tid:
+            trace_id = tid
+            break
+    if not trace_id:
+        return
+    try:
+        client.create_score(
+            name="safety_refusal",
+            value=1.0 if result.refusal else 0.0,
+            trace_id=trace_id,
+            data_type="BOOLEAN",
+        )
+        if result.markers:
+            client.create_score(
+                name="panel",
+                value=_infer_panel(result.markers),
+                trace_id=trace_id,
+                data_type="CATEGORICAL",
+            )
+    except Exception:
+        pass
+
+
 def _cmd_report(args: argparse.Namespace) -> int:
     session_id = f"cli-report-{uuid.uuid4().hex[:8]}"
     tags = ["mediexplain", "rag", "env:dev", "report"]
-    cfg = make_run_config(session_id=session_id, tags=tags, run_name="cli_report")
+    cfg = make_run_config(
+        session_id=session_id,
+        tags=tags,
+        metadata={"prompt_version": f"{EXTRACT_PROMPT_VERSION},{EXPLAIN_PROMPT_VERSION}"},
+        run_name="cli_report",
+    )
     pdf_bytes = Path(args.pdf).read_bytes()
     res = run_report(pdf_bytes, age=args.age, sex=args.sex, question=args.question, config=cfg)
+    _record_run_scores(cfg, res)
     flush_langfuse()
     print(f"session_id={session_id}")
     print(res.model_dump_json(indent=2))
@@ -801,8 +867,14 @@ def _cmd_question(args: argparse.Namespace) -> int:
     tags = ["mediexplain", "rag", "env:dev", "question"]
     if intent_pre.intent != "explain":
         tags.append("safety_refusal")
-    cfg = make_run_config(session_id=session_id, tags=tags, run_name="cli_question")
+    cfg = make_run_config(
+        session_id=session_id,
+        tags=tags,
+        metadata={"prompt_version": f"{INTENT_PROMPT_VERSION},{EXPLAIN_PROMPT_VERSION}"},
+        run_name="cli_question",
+    )
     res = run_question(args.text, analyte_hint=args.analyte, config=cfg)
+    _record_run_scores(cfg, res)
     flush_langfuse()
     print(f"session_id={session_id}")
     print(res.model_dump_json(indent=2))

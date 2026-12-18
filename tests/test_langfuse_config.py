@@ -36,11 +36,25 @@ def test_redact_data_masks_pii_and_preserves_lab_values() -> None:
 
 
 def test_mask_otel_spans_redacts_attributes() -> None:
-    span = SimpleNamespace(_attributes={"input": "Name: Jane Roe, WBC 7000 /uL (4000-11000)"})
-    mask_otel_spans([span])
-    assert "Jane Roe" not in span._attributes["input"]
-    assert "7000" in span._attributes["input"]
-    assert "4000-11000" in span._attributes["input"]
+    from langfuse.types import MaskOtelSpansParams, OtelSpanData, OtelSpanIdentifier
+
+    ident = OtelSpanIdentifier(trace_id="0" * 32, span_id="0" * 16)
+    span = OtelSpanData(
+        trace_id="0" * 32,
+        span_id="0" * 16,
+        parent_span_id=None,
+        name="test-span",
+        instrumentation_scope_name="langfuse",
+        instrumentation_scope_version=None,
+        attributes={"input": "Name: Jane Roe, WBC 7000 /uL (4000-11000)"},
+        resource_attributes={},
+    )
+    res = mask_otel_spans(params=MaskOtelSpansParams(spans={ident: span}))
+    assert res is not None
+    patched = res.span_patches[ident].set_attributes["input"]
+    assert "Jane Roe" not in patched
+    assert "7000" in patched
+    assert "4000-11000" in patched
 
 
 def test_langfuse_disabled_and_unreachable_host(monkeypatch) -> None:
