@@ -53,12 +53,17 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for node-by-node details.
 
 ## Prerequisites
 - **OS**: Windows 11 (PowerShell)
-- **Python**: 3.12
+- **Python**: **3.12** (`py -3.12` launcher or Python 3.12 on `PATH`)
 - **RAM**: 16 GB recommended
-- **Ollama**: Installed and running (`ollama serve`), with `qwen3:4b` and `nomic-embed-text` (measured generation speed: `5` to `7` tokens per second on local hardware)
+- **Ollama**: Installed ([ollama.com/download](https://ollama.com/download)) and running in a separate terminal:
+  ```powershell
+  ollama serve
+  ollama pull qwen3:4b
+  ollama pull nomic-embed-text
+  ```
 
 ## Setup
-1. Run the setup script from the repository root (ensure `ollama serve` is already running in a separate terminal):
+1. Start `ollama serve` in a separate terminal, then run the setup script from the repository root:
    ```powershell
    .\setup.ps1
    ```
@@ -100,7 +105,10 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for node-by-node details.
 - `"Plan a diet for my exams"` (`unrelated` → fixed refusal)
 
 ## Evaluation
-Evaluated deterministically across 15 curated cases (`eval/dataset.json`, all 10 categories) via `eval/run_eval.py` (`max_concurrency=1`) in Langfuse.
+Evaluated deterministically across 15 curated cases (`eval/dataset.json`, all 10 categories) via `eval/run_eval.py` (`max_concurrency=1`) in Langfuse:
+```powershell
+.\.venv\Scripts\python.exe -m eval.run_eval --run-name eval-check
+```
 
 **Latest Post-Fix Runs (`2026-12-18`, runs `final-2` and `final-3` from `eval/results/summary.md`):**
 | Metric | `final-2` Mean | `final-3` Mean | N | Gate | Status |
@@ -184,6 +192,21 @@ mediexplain-ai/
 ├── requirements.txt
 └── setup.ps1
 ```
+
+## Screenshots
+![MediExplain AI Dashboard](docs/screenshots/ui_dashboard.png)
+![MediExplain AI Results](docs/screenshots/ui_results.png)
+![MediExplain AI Evidence](docs/screenshots/ui_evidence.png)
+
+## Troubleshooting
+- **Ollama not running (`ConnectionError`):** Start the server in a separate terminal with `ollama serve` (or launch the Ollama desktop app) and verify `http://127.0.0.1:11434/api/tags` responds.
+- **HTTP `403 Port 11434 not allowed`:** Your shell has `HTTP_PROXY` / `HTTPS_PROXY` set. Run `$env:NO_PROXY="127.0.0.1,localhost"` in PowerShell before running Python or Streamlit.
+- **Python version mismatch (`setup.ps1`):** MediExplain AI requires Python 3.12. Install Python 3.12 and ensure `py -3.12` (or `python --version`) resolves to `3.12.x`.
+- **Port already in use (`8501` or `11434`):** Pass `--server.port 8502` to Streamlit, or stop the existing process before restarting.
+- **Slow CPU generation:** On CPU-only laptops (`~4–5 tok/s` for `qwen3:4b`), report explanations can take several minutes. Close memory-heavy browser tabs or test `$env:OLLAMA_IGPU_ENABLE="1"` if your integrated GPU supports Vulkan.
+
+## Demo Video
+- **Recording:** *Demo video link placeholder — record following [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).*
 
 ## Langfuse Trace Evidence
 Exported trace JSONs (`48aba712c4ee30899e7e9d735c000173`, `2d94721e763355cf2e84a1185bc0a9b7`, `a5b66b94679017b862344f66feb25fcc`, `35869d1bcb8f251e211841e6367c8f01`) and instructions for capturing UI screenshots are in [docs/langfuse_traces/README.md](docs/langfuse_traces/README.md).

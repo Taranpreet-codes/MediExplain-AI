@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from streamlit.testing.v1 import AppTest
 
+from src.app import build_markdown_summary, summarize_markers
 from src.prompts import DISCLAIMER_TEXT, REFUSAL_DIAGNOSIS
 from src.schemas import CitationSource, ExplanationItem, Marker, PipelineResult
 
@@ -84,3 +85,17 @@ def test_app_analyze_and_ask_with_patched_pipeline() -> None:
         assert not at.exception
         all_warn = "\n".join(w.value for w in at.warning)
         assert REFUSAL_DIAGNOSIS in all_warn
+
+        # Verify summary metrics, Markdown export, and Reset button
+        counts = summarize_markers([fake_marker])
+        assert counts == {"total": 1, "normal": 0, "high": 1, "low": 0, "unknown": 0}
+        md_summary = build_markdown_summary(fake_report_res)
+        assert "Total cholesterol" in md_summary
+        assert "Cholesterol Levels" in md_summary
+
+        reset_btn = next(b for b in at.button if "Reset" in b.label)
+        reset_btn.click().run()
+        assert not at.exception
+        assert at.session_state["report_markers"] == []
+        assert at.session_state["report_result"] is None
+        assert at.session_state["question_result"] is None

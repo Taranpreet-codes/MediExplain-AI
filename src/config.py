@@ -80,6 +80,7 @@ def get_llm(model: str | None = None, num_predict: int | None = None) -> ChatOll
         num_ctx=8192,
         temperature=0,
         reasoning=False,
+        keep_alive="30m",
         **kwargs,
     )
 
